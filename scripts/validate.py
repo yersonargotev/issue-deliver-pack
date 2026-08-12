@@ -10,9 +10,9 @@ from urllib.parse import unquote, urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("deliver-issue", "setup-issue-delivery")
+SKILLS = ("deliver-issue", "deliver-issue-matt", "setup-issue-delivery")
 LINK = re.compile(r"(?<!!)\[[^]]*\]\(([^)]+)\)")
-CODE_PATH = re.compile(r"`((?:\.?\.?/)[^`\n\s]+)`")
+CODE_PATH = re.compile(r"`((?:\.\.?/)[^`\n\s]+)`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
@@ -89,7 +89,7 @@ def validate_skill(name: str, errors: list[str]) -> None:
 
     explicit_frontmatter = "disable-model-invocation: true" in text
     explicit_metadata = "allow_implicit_invocation: false" in metadata_text
-    if name == "setup-issue-delivery":
+    if name in ("deliver-issue-matt", "setup-issue-delivery"):
         if not explicit_frontmatter or not explicit_metadata:
             fail(errors, f"{name}: explicit-only invocation metadata is incomplete")
     elif explicit_frontmatter or explicit_metadata:
