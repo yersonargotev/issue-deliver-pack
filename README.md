@@ -1,28 +1,39 @@
 # Issue Deliver Pack
 
-Reusable Codex skills for delivering one approved GitHub issue from qualification through merge and verification.
+Reusable Codex skills for delivering one authorized issue from qualification
+through merge and verification.
 
 ## Adoption
 
-Install or synchronize this repository through a mechanism that projects each
-skill as a sibling directory with its complete tree. Install `deliver-issue`
-alone for configured repositories, or install both skills together; never
-install `setup-issue-delivery` without `deliver-issue`. Run
-`$setup-issue-delivery` once in each consumer repository; it creates the
-consumer-owned `docs/agents/issue-delivery.md` policy. Use `$deliver-issue`
-only for an explicit request to deliver exactly one approved issue.
+Install or synchronize skills as sibling directories with their complete trees.
+Choose one delivery workflow:
 
-The setup skill owns the consumer policy. The delivery skill owns the execution workflow. Consumer repositories retain their own architecture, validation, and GitHub conventions.
+- **Policy-driven GitHub:** install `deliver-issue` and optionally
+  `setup-issue-delivery`. Run `$setup-issue-delivery` once per consumer to create
+  `docs/agents/issue-delivery.md`, then invoke `$deliver-issue` for exactly one
+  approved issue. A repository with an existing valid policy needs only
+  `deliver-issue`; `setup-issue-delivery` always requires it.
+- **Matt-configured tracker:** install `deliver-issue-matt` plus Matt Pocock's
+  model-invoked `tdd` and `code-review` skills. Configure
+  `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` through
+  `setup-matt-pocock-skills`, then invoke `$deliver-issue-matt` for exactly one
+  `ready-for-agent` issue.
+
+Setup owns consumer policy; delivery owns execution. Consumer repositories
+retain their architecture, validation, and tracker conventions.
 
 ## Structure
 
 - `setup-issue-delivery/`: initializes or updates the consumer policy.
 - `deliver-issue/`: executes the issue-delivery workflow.
+- `deliver-issue-matt/`: executes the Matt-configured issue-delivery workflow.
 - `scripts/validate.py`: dependency-free structural and pointer validation.
 
 ## Releases
 
-`main` is the integration branch. Publish immutable, semantic-version Git tags from reviewed `main` commits. Consumers synchronize a named tag; do not move or overwrite a published tag.
+`main` is the integration branch. Publish immutable semantic-version Git tags
+from reviewed `main` commits. Consumers synchronize a named tag; published tags
+remain fixed.
 
 ## Development
 
