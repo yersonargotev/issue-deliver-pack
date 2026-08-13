@@ -14,6 +14,7 @@ SKILLS = ("deliver-issue", "deliver-issue-matt", "setup-issue-delivery")
 LINK = re.compile(r"(?<!!)\[[^]]*\]\(([^)]+)\)")
 CODE_PATH = re.compile(r"`((?:\.\.?/)[^`\n\s]+)`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+MATT_BRANCH_POLICY = ROOT / "deliver-issue-matt" / "references" / "01-qualify-and-isolate.md"
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -96,6 +97,15 @@ def validate_skill(name: str, errors: list[str]) -> None:
         fail(errors, f"{name}: must remain available for model invocation")
 
 
+def validate_matt_branch_policy(errors: list[str]) -> None:
+    if not MATT_BRANCH_POLICY.is_file():
+        return
+    text = MATT_BRANCH_POLICY.read_text(encoding="utf-8")
+    if "codex/issue-" in text.lower():
+        relative = MATT_BRANCH_POLICY.relative_to(ROOT)
+        fail(errors, f"{relative}: Matt branch fallback must not identify an agent or vendor")
+
+
 def main() -> int:
     errors: list[str] = []
     for required in ("README.md", "AGENTS.md", "LICENSE"):
@@ -103,6 +113,7 @@ def main() -> int:
             fail(errors, f"missing required root file: {required}")
     for name in SKILLS:
         validate_skill(name, errors)
+    validate_matt_branch_policy(errors)
     for required in (
         "setup-issue-delivery/scripts/validate_policy.py",
         "setup-issue-delivery/tests/test_validate_policy.py",

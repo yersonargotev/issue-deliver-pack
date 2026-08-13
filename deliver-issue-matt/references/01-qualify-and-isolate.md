@@ -43,9 +43,35 @@ create an owned temporary worktree from the fetched integration branch. The
 operator checkout is eligible instead when it is clean, on the integration
 branch, and exactly at its fetched remote commit.
 
-Use the deterministic branch `codex/issue-<number>-<short-slug>` when creating
-a branch. Record the operator checkout, qualified starting commit, workspace,
-and adopted or created delivery identity.
+When creating a branch, apply the consuming repository's explicit
+branch-naming instructions under their normal instruction precedence. Preserve
+the applicable convention exactly; it takes priority over the pack fallback
+and is not reshaped into that format.
+
+When no applicable repository convention exists, use the deterministic branch
+`<type>/issue-<number>-<short-slug>`. Select `<type>` from the issue's primary
+change intent:
+
+- `fix` for correcting faulty behavior.
+- `feat` for new user-visible behavior or capability.
+- `docs` for documentation-only work.
+- `test` for test-only work.
+- `refactor` for behavior-preserving restructuring.
+- `perf` for performance work.
+- `build` for build or dependency tooling.
+- `ci` for CI configuration.
+- `chore` for other maintenance or when no more specific type applies.
+
+Keep `<number>` as the tracker issue number. Derive `<short-slug>`
+deterministically as a short lowercase kebab-case slug from the issue title or
+objective. This typed format is the pack fallback, not a branch-naming rule
+from Conventional Commits.
+
+Branch naming governs creation only. Retain an adopted existing branch,
+worktree, or change-request identity after the existing compatibility and
+ownership checks; do not rename it merely to match the fallback. Record the
+operator checkout, qualified starting commit, workspace, and adopted or
+created delivery identity.
 
 **Complete when:** one open ready issue, its executable acceptance surface,
 dependencies, tracker operations, integration branch, qualified starting
