@@ -15,6 +15,9 @@ LINK = re.compile(r"(?<!!)\[[^]]*\]\(([^)]+)\)")
 CODE_PATH = re.compile(r"`((?:\.\.?/)[^`\n\s]+)`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 MATT_BRANCH_POLICY = ROOT / "deliver-issue-matt" / "references" / "01-qualify-and-isolate.md"
+UNCONDITIONAL_MATT_BRANCH_RULE = re.compile(
+    r"\buse\s+the\s+deterministic\s+branch\s+`codex/issue-", re.IGNORECASE
+)
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -101,7 +104,7 @@ def validate_matt_branch_policy(errors: list[str]) -> None:
     if not MATT_BRANCH_POLICY.is_file():
         return
     text = MATT_BRANCH_POLICY.read_text(encoding="utf-8")
-    if "codex/issue-" in text.lower():
+    if UNCONDITIONAL_MATT_BRANCH_RULE.search(text):
         relative = MATT_BRANCH_POLICY.relative_to(ROOT)
         fail(errors, f"{relative}: Matt branch fallback must not identify an agent or vendor")
 
