@@ -17,4 +17,4 @@ jobs:
       - name: Validate pack structure
         run: python3 scripts/validate.py
       - name: Test policy validator
-        run: python3 -m unittest discover -s setup-issue-delivery/tests -v
+        run: python3 -m unittest discover -s skills/setup-issue-delivery/tests -v
