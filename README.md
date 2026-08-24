@@ -24,16 +24,18 @@ retain their architecture, validation, and tracker conventions.
 
 ## Structure
 
-- `setup-issue-delivery/`: initializes or updates the consumer policy.
-- `deliver-issue/`: executes the issue-delivery workflow.
-- `deliver-issue-matt/`: executes the Matt-configured issue-delivery workflow.
+- `skills/setup-issue-delivery/`: initializes or updates the consumer policy.
+- `skills/deliver-issue/`: executes the issue-delivery workflow.
+- `skills/deliver-issue-matt/`: executes the Matt-configured issue-delivery workflow.
+- `notices/issue-delivery-mit`: preserves the Pack's MIT notice.
+- `pack.json`: declares the complete Managed Pack contract and closure.
 - `scripts/validate.py`: dependency-free structural and pointer validation.
 
 ## Releases
 
-`main` is the integration branch. Publish immutable semantic-version Git tags
-from reviewed `main` commits. Consumers synchronize a named tag; published tags
-remain fixed.
+`main` is the integration branch. Publish complete stable immutable releases
+from reviewed `main` commits with tags named `pack-v<pack-version>`. Consumers
+synchronize a named tag; published tags remain fixed.
 
 ## Development
 

@@ -10,11 +10,12 @@ from urllib.parse import unquote, urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILLS_ROOT = ROOT / "skills"
 SKILLS = ("deliver-issue", "deliver-issue-matt", "setup-issue-delivery")
 LINK = re.compile(r"(?<!!)\[[^]]*\]\(([^)]+)\)")
 CODE_PATH = re.compile(r"`((?:\.\.?/)[^`\n\s]+)`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
-MATT_BRANCH_POLICY = ROOT / "deliver-issue-matt" / "references" / "01-qualify-and-isolate.md"
+MATT_BRANCH_POLICY = SKILLS_ROOT / "deliver-issue-matt" / "references" / "01-qualify-and-isolate.md"
 MATT_BRANCH_DIRECTIVE = re.compile(
     r"^(?:(?:when creating (?:a|the) branch,\s+)?(?:always\s+)?(?:use|create|name)\b|"
     r"(?:the\s+)?(?:delivery\s+)?branch(?: name)?s?\s+(?:must|shall)\b)",
@@ -63,7 +64,7 @@ def validate_target(path: Path, target: str, display: str, errors: list[str]) ->
 
 
 def validate_skill(name: str, errors: list[str]) -> None:
-    skill = ROOT / name / "SKILL.md"
+    skill = SKILLS_ROOT / name / "SKILL.md"
     if not skill.is_file():
         fail(errors, f"{name}: missing SKILL.md")
         return
@@ -82,7 +83,7 @@ def validate_skill(name: str, errors: list[str]) -> None:
             fail(errors, f"{name}/SKILL.md: requires a complete description")
     validate_markdown(skill, errors)
 
-    metadata = ROOT / name / "agents" / "openai.yaml"
+    metadata = SKILLS_ROOT / name / "agents" / "openai.yaml"
     if not metadata.is_file():
         fail(errors, f"{name}: missing agents/openai.yaml")
         return
@@ -116,15 +117,20 @@ def validate_matt_branch_policy(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    for required in ("README.md", "AGENTS.md", "LICENSE"):
+    for required in ("README.md", "AGENTS.md", "LICENSE", "pack.json"):
         if not (ROOT / required).is_file():
             fail(errors, f"missing required root file: {required}")
+    pack_notice = ROOT / "notices" / "issue-delivery-mit"
+    if not pack_notice.is_file():
+        fail(errors, "missing Pack notice: notices/issue-delivery-mit")
+    elif pack_notice.read_bytes() != (ROOT / "LICENSE").read_bytes():
+        fail(errors, "notices/issue-delivery-mit must exactly match LICENSE")
     for name in SKILLS:
         validate_skill(name, errors)
     validate_matt_branch_policy(errors)
     for required in (
-        "setup-issue-delivery/scripts/validate_policy.py",
-        "setup-issue-delivery/tests/test_validate_policy.py",
+        "skills/setup-issue-delivery/scripts/validate_policy.py",
+        "skills/setup-issue-delivery/tests/test_validate_policy.py",
     ):
         if not (ROOT / required).is_file():
             fail(errors, f"missing required setup validation file: {required}")
